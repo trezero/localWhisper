@@ -1,0 +1,23 @@
+services:
+  faster-whisper-server:
+    image: fedirz/faster-whisper-server:latest-cuda
+    container_name: faster-whisper-server
+    restart: unless-stopped
+    ports:
+      - "${HOST:-0.0.0.0}:${PORT:-8028}:8000"
+    volumes:
+      - huggingface_cache:/root/.cache/huggingface
+    environment:
+      - WHISPER__MODEL=${WHISPER_MODEL:-deepdml/faster-whisper-large-v3-turbo-ct2}
+      - WHISPER__INFERENCE_DEVICE=${WHISPER_DEVICE:-cuda}
+      - WHISPER__COMPUTE_TYPE=${WHISPER_COMPUTE_TYPE:-float16}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  huggingface_cache:
